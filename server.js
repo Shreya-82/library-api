@@ -6,13 +6,26 @@ const Book = require("./models/book.model");
 
 const app = express();
 
+// Middleware
 app.use(express.json());
 
+// Home Route
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "Library API is running successfully"
+  });
+});
+
+// MongoDB Connection
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))
   .catch((err) => console.log(err));
 
+/* =========================================
+   POST /books
+   Add a new book
+========================================= */
 app.post("/books", async (req, res, next) => {
   try {
     const data = { ...req.body };
@@ -44,9 +57,14 @@ app.post("/books", async (req, res, next) => {
   }
 });
 
+/* =========================================
+   GET /books
+   Get all books
+========================================= */
 app.get("/books", async (req, res, next) => {
   try {
     const books = await Book.find();
+
     res.status(200).json({
       count: books.length,
       books
@@ -56,6 +74,10 @@ app.get("/books", async (req, res, next) => {
   }
 });
 
+/* =========================================
+   GET /books/search?title=xyz&author=abc
+   Search books by title or author
+========================================= */
 app.get("/books/search", async (req, res, next) => {
   try {
     const title =
@@ -96,6 +118,10 @@ app.get("/books/search", async (req, res, next) => {
   }
 });
 
+/* =========================================
+   GET /books/:id
+   Get book by ID
+========================================= */
 app.get("/books/:id", async (req, res, next) => {
   try {
     const book = await Book.findById(req.params.id);
@@ -112,6 +138,10 @@ app.get("/books/:id", async (req, res, next) => {
   }
 });
 
+/* =========================================
+   PUT /books/:id
+   Update book details
+========================================= */
 app.put("/books/:id", async (req, res, next) => {
   try {
     const existingBook = await Book.findById(req.params.id);
@@ -164,6 +194,10 @@ app.put("/books/:id", async (req, res, next) => {
   }
 });
 
+/* =========================================
+   DELETE /books/:id
+   Delete book
+========================================= */
 app.delete("/books/:id", async (req, res, next) => {
   try {
     const deletedBook = await Book.findByIdAndDelete(req.params.id);
@@ -182,6 +216,9 @@ app.delete("/books/:id", async (req, res, next) => {
   }
 });
 
+/* =========================================
+   Error Handling Middleware
+========================================= */
 app.use((err, req, res, next) => {
   console.error(err);
 
@@ -214,6 +251,7 @@ app.use((err, req, res, next) => {
   });
 });
 
+// Start Server
 app.listen(process.env.PORT, () => {
   console.log(`Server running on port ${process.env.PORT}`);
 });
